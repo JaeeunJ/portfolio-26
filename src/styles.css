@@ -1162,10 +1162,11 @@ body.intro-done #hero {
   /* The label voice the rest of the page speaks: dotted display face, small,
      uppercase, tracked out — the same treatment as the bento eyebrows and the
      HUD chips, instead of a plain lowercase row that reads as a default. */
-  font-family: var(--font-display);
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
+  font-family: var(--font-body);
   text-transform: uppercase;
+  font-weight: 500;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
   transition: opacity 0.45s ease;
 }
 
@@ -1286,21 +1287,7 @@ body:not(.intro-done) #topbar {
   text-align: center;
 }
 
-/*
- * Break orbit — back into the flight.
- *
- * Styled off the HUD chips rather than the page, on purpose: it is the one
- * control on the site that belongs to the intro, so it should look like it came
- * from the cockpit rather than from the page it is sitting in.
- */
 #break-orbit {
-  /*
-   * Fixed just under the masthead. There is no strip of deep space for it to
-   * park in any more — pushing above the top of the work simply surfaces the
-   * control over the page, briefly, and it withdraws on its own.
-   *
-   * Above the masthead (30) in stacking, so nothing covers it while offered.
-   */
   position: fixed;
   top: calc(var(--topbar-h) + 1.6vh);
   left: 50%;
@@ -1313,13 +1300,6 @@ body:not(.intro-done) #topbar {
   align-items: center;
   gap: 9px;
   padding: 12px 20px 15px 16px;
-  /*
-   * A pixel-art game button: solid candy fill, a bright bevel along the top,
-   * a darker bevel as the bottom edge, notched pixel corners, and a dark
-   * outline traced around the whole silhouette by drop-shadows (a border
-   * would be scissored off by the clip). The bottom bevel is padding-thick so
-   * the face's content sits a step above centre, like something pressable.
-   */
   border: none;
   border-radius: 0;
   /* Two-step corners — the softer, rounder pixel silhouette from the
@@ -1358,7 +1338,7 @@ body:not(.intro-done) #topbar {
      dot-matrix glyphs into near-solid strokes, which is the point. */
   font-size: 17px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--white);
   text-shadow: 0 2px 0 rgba(7, 7, 15, 0.45);
@@ -1662,7 +1642,7 @@ body:not(.intro-done) #topbar {
   display: flex;
   justify-content: space-between;
   gap: 0.8rem;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 0.68rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -1672,7 +1652,7 @@ body:not(.intro-done) #topbar {
 }
 
 .bento-proj { 
-  color: var(--pale);
+  color: var(--soft);
   text-align: right;
   font-size: 1rem;
   font-weight: 600;
@@ -1706,14 +1686,14 @@ body:not(.intro-done) #topbar {
 .bento-tags span {
   display: inline-block;
   padding: 0.3em 0.65em;
-  border: 1px solid var(--slate);
   border-radius: 4px;
-  background: black;
-  font-family: var(--font-display);
+  background: var(--accent);
+  font-family: var(--font-body);
+  color: var(--void);
+  font-weight: 500;
   font-size: 0.72rem;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--pale);
 }
 
 /* Narrow: two columns, flagship on top. */
