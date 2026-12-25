@@ -3,22 +3,8 @@ import { CONFIG, PALETTE, SPACE } from './config'
 import { createStreaks } from './streaks'
 import { createUfoCat } from './ufo'
 
-/*
- * The flight path and everything scattered around it. No GLB, no textures — all
- * geometry is generated here, which is exactly what the ASCII pass lets us get
- * away with. At ~10px cells you cannot resolve a polygon, so a 2-subdivision
- * icosahedron reads identically to a sculpted asset.
- */
-
 const WORLD_UP = new THREE.Vector3(0, 1, 0)
 
-/*
- * Spline the camera and the ball both ride.
- *
- * Lateral weave is roughly half what it was. The bodies are placed relative to
- * this curve, so straightening it keeps every flyby intact while making the
- * route read as a line rather than a slalom.
- */
 const PATH_POINTS = [
   new THREE.Vector3(0, 0, 0),
   new THREE.Vector3(4, 2, -60),
@@ -54,44 +40,24 @@ interface PlanetSpec {
   faceBack?: number
 }
 
-/*
- * Colours skew to the bright half of the palette. The dark navies read as empty
- * space once the luminance floor kicks in — a planet needs a genuinely lit side
- * to produce the #%@ end of the ramp, which is what makes it read as a sphere.
- *
- * The three shaped bodies sit closer to the path and run larger than the
- * spheres: a silhouette only reads as "cat" or "cursor" if it covers enough
- * character cells to resolve its outline.
- */
-/*
- * The bodies carry all the colour in the frame — deep saturated hues against a
- * muted blue field. The frustum shows roughly three consecutive bodies at any
- * point in the flight, so hues are assigned so every such window spans the
- * warm / pink / cool families — consecutive-only variety still produced
- * all-gold-and-violet views. Some slots are pinned by their role: the teal
- * opener under the pink title, the rose heart, the blue cursor, the brown
- * Saturn, the construction-gold hard hat.
- */
 const PLANETS: PlanetSpec[] = [
 
-  { t: 0.08, side: 30, lift: 4, radius: 13, color: SPACE.rose, detail: 1, ring: true },
-  { t: 0.15, side: -24, lift: -10, radius: 8, color: SPACE.teal, detail: 0 },
-  { t: 0.23, side: -46, lift: 14, radius: 18, color: SPACE.magenta, detail: 1 },
+  { t: 0.08, side: 30, lift: 4, radius: 13, color: SPACE.umber, detail: 8, ring: true, ringColor: SPACE.ochre },
+  { t: 0.15, side: -24, lift: -10, radius: 8, color: PALETTE.accent, detail: 6 },
+  { t: 0.23, side: -46, lift: 14, radius: 18, color: SPACE.teal, detail: 6 },
   { t: 0.33, side: 26, lift: -12, radius: 19, color: PALETTE.soft, shape: 'cursor' },
-  { t: 0.41, side: 50, lift: 20, radius: 26, color: SPACE.violet, detail: 2 },
-  { t: 0.49, side: -28, lift: 4, radius: 13, color: SPACE.rose, detail: 0 },
-  { t: 0.57, side: 46, lift: 8, radius: 16, color: SPACE.violet, shape: 'book', yawOffset: 0.3 },
-  // Deep enough in the flight that it is well past the opening frame.
+  { t: 0.41, side: 50, lift: 20, radius: 26, color: SPACE.navy, detail: 2 },
+  { t: 0.49, side: -28, lift: 4, radius: 13, color: SPACE.umber, detail: 0 },
+  { t: 0.57, side: 46, lift: 8, radius: 16, color: SPACE.darkBlue, shape: 'book', yawOffset: 0.3 },
+
   { t: 0.65, side: -46, lift: -18, radius: 20, color: SPACE.rose, shape: 'heart', faceBack: 0.15 },
-  // The brown Saturn with its ochre ring, moved deep into the flight — well
-  // clear of the title card's pink.
-  { t: 0.72, side: 34, lift: -8, radius: 15, color: SPACE.umber, detail: 1, ring: true, ringColor: SPACE.ochre },
+
+  { t: 0.72, side: 34, lift: -8, radius: 15, color: PALETTE.accent, detail: 1, ring: true, ringColor: SPACE.gold },
   { t: 0.80, side: -52, lift: 8, radius: 20, color: SPACE.gold, shape: 'hardhat' },
-  { t: 0.88, side: 40, lift: 22, radius: 20, color: SPACE.teal, detail: 2 },
+  { t: 0.88, side: 40, lift: 22, radius: 20, color: SPACE.darkBlue, detail: 2 },
   { t: 0.95, side: -32, lift: -6, radius: 14, color: PALETTE.accent, detail: 1 },
 ]
 
-/** Faint drifting backdrop so empty space still has ASCII texture instead of dead black. */
 const NEBULA_FRAGMENT_SHADER = /* glsl */ `
   precision mediump float;
   varying vec3 vPosition;
@@ -118,33 +84,34 @@ const NEBULA_FRAGMENT_SHADER = /* glsl */ `
   }
 
   void main() {
-    vec3 p = normalize(vPosition);
-    float n = noise(p * 3.0 + vec3(0.0, 0.0, uTime * 0.02)) * 0.6
-            + noise(p * 7.0 - vec3(uTime * 0.015, 0.0, 0.0)) * 0.3
-            + noise(p * 15.0) * 0.1;
-    // Steep ramp so only the peaks of the noise clear the ASCII luminance floor.
-    // A gentle gradient here would haze the entire frame with '.' and kill the
-    // negative space the composition depends on.
-    //
-    // The peaks themselves are hued by a second, larger noise channel — one
-    // region of sky glows teal, another magenta, another amber, the way a
-    // deep-field exposure separates gases — instead of every peak being the
-    // same slate.
-    float h = noise(p * 1.7 + vec3(19.0, 7.0, 3.0));
-    vec3 peak = mix(mix(uColA, uColB, clamp(h * 2.0, 0.0, 1.0)), uColC, clamp(h * 2.0 - 1.0, 0.0, 1.0));
-    gl_FragColor = vec4(mix(uNear, peak, smoothstep(0.58, 0.95, n)), 1.0);
+      // Define exact colors directly in the shader
+      vec3 colA = vec3(0.231, 0.369, 0.525); 
+      vec3 colB = vec3(0.302, 0.271, 0.416);
+      vec3 colC = vec3(0.404, 0.271, 0.416);
+      vec3 nearColor = vec3(0.0, 0.0, 0.0); // Black (background)
+
+      // Adjust noise patterns for smoother or slower changes
+      float n = noise(p * 1.5 + vec3(0.0, 0.0, uTime * 0.002)) * 0.7
+              + noise(p * 3.0 - vec3(uTime * 0.001, 0.0, 0.0)) * 0.2
+              + noise(p * 6.0) * 0.1;
+
+      // Add a base noise for color blending
+      float h = noise(p * 1.7 + vec3(19.0, 7.0, 3.0));
+
+      // Modify color blending logic
+      vec3 peak = mix(
+          mix(colA, colB, clamp(h * 2.0, 0.0, 1.0)), // Blend between colA and colB
+          colC,                                     // Blend with colC
+          clamp(h * 2.0 - 1.0, 0.0, 1.0)            // Control blending with h
+      );
+
+      // Adjust final color blending with background (nearColor)
+      gl_FragColor = vec4(
+          mix(nearColor, peak, smoothstep(0.6, 0.9, n)), // Blend nearColor and peak based on n
+          1.0                                            // Full opacity
+      );
   }
 `
-
-/*
- * Earth. Continents come from thresholded noise rather than a texture, so it
- * stays in keeping with the rest of the scene — nothing here loads an asset.
- *
- * The threshold is deliberately hard: the ASCII pass needs land and ocean to
- * land on clearly different ramp characters, and a soft coastline just blurs
- * into one tone. Diffuse is computed by hand so the terminator survives too —
- * the sphere has to read as a sphere, not a flat disc of blotches.
- */
 const EARTH_FRAGMENT_SHADER = /* glsl */ `
   precision mediump float;
   varying vec3 vWorldNormal;
@@ -202,19 +169,15 @@ const NEBULA_VERTEX_SHADER = /* glsl */ `
   }
 `
 
-/** Soft radial dot so a star covers a cell or two rather than vanishing. */
 function createStarSprite(): THREE.CanvasTexture {
-  const size = 64
+  const size = 16
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size
   const ctx = canvas.getContext('2d')!
-  // Tight falloff on purpose: a star should land inside one character cell and
-  // read as a single '.' or '*'. A soft halo smears across neighbours and the
-  // Sobel pass turns each one into a ring of slashes.
   const gradient = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
-  gradient.addColorStop(0, 'rgba(255,255,255,1)')
-  gradient.addColorStop(0.18, 'rgba(255,255,255,0.85)')
-  gradient.addColorStop(0.5, 'rgba(255,255,255,0.12)')
+  gradient.addColorStop(0, 'rgba(255,255,255,0.5)')
+  gradient.addColorStop(0.18, 'rgba(255,255,255,0.25)')
+  gradient.addColorStop(0.5, 'rgba(255,255,255,0.1)')
   gradient.addColorStop(1, 'rgba(255,255,255,0)')
   ctx.fillStyle = gradient
   ctx.fillRect(0, 0, size, size)
@@ -224,15 +187,9 @@ function createStarSprite(): THREE.CanvasTexture {
   return texture
 }
 
-/**
- * Hard-edged pixel cross for the sparkle stars — the 8-bit twinkle. Drawn as
- * discrete square "pixels" with stepped alpha down the arms, no gradients, and
- * sampled with nearest filtering so the steps survive onto the screen. An odd
- * pixel grid so the cross centres exactly.
- */
 function createSparkleSprite(): THREE.CanvasTexture {
-  const grid = 7
-  const px = 9
+  const grid = 2
+  const px = 1
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = grid * px
   const ctx = canvas.getContext('2d')!
@@ -250,8 +207,8 @@ function createSparkleSprite(): THREE.CanvasTexture {
     [0, -1],
   ]) {
     put(3 + dx, 3 + dy, 0.8)
-    put(3 + dx * 2, 3 + dy * 2, 0.5)
-    put(3 + dx * 3, 3 + dy * 3, 0.26)
+    // put(3 + dx * 2, 3 + dy * 2, 0.5)
+    // put(3 + dx * 3, 3 + dy * 3, 0.26)
   }
 
   const texture = new THREE.CanvasTexture(canvas)
@@ -261,14 +218,6 @@ function createSparkleSprite(): THREE.CanvasTexture {
   return texture
 }
 
-/**
- * Teardrop aura: a round bulb that tapers to a point, built by stacking soft
- * radial gradients of shrinking radius and alpha along the vertical axis.
- *
- * Drawn with the bulb at the bottom and the tip at the top, so an unrotated
- * sprite points its tail straight up. The caller anchors the sprite at the bulb
- * (`center`) and rotates it to trail the direction of travel.
- */
 function createAuraSprite(): THREE.CanvasTexture {
   const width = 128
   const height = 256
@@ -277,8 +226,6 @@ function createAuraSprite(): THREE.CanvasTexture {
   canvas.height = height
 
   const ctx = canvas.getContext('2d')!
-  // Accumulate rather than paint over, so the overlapping blobs merge into one
-  // continuous falloff instead of banding.
   ctx.globalCompositeOperation = 'lighter'
 
   const BULB_V = 0.78
@@ -289,10 +236,7 @@ function createAuraSprite(): THREE.CanvasTexture {
     const s = i / (steps - 1)
     const y = height * (BULB_V - s * (BULB_V - TIP_V))
     const radius = width * 0.36 * Math.pow(1 - s, 1.5)
-    // Falloff is deliberately flat. The ASCII pass blanks any cell below its
-    // luminance floor, so a natural-looking exponential tail simply disappears
-    // and the aura collapses to a round blob. These numbers keep roughly the
-    // first 60% of the taper above that floor.
+
     const alpha = 0.62 * Math.pow(1 - s, 1.2)
     if (radius < 0.5) continue
 
@@ -310,7 +254,6 @@ function createAuraSprite(): THREE.CanvasTexture {
   return texture
 }
 
-/** Round halo that always surrounds the ball, independent of the tail. */
 function createHaloSprite(): THREE.CanvasTexture {
   const size = 128
   const canvas = document.createElement('canvas')
@@ -329,20 +272,8 @@ function createHaloSprite(): THREE.CanvasTexture {
   return texture
 }
 
-/**
- * Sprite-space v of the aura's bulb.
- *
- * BULB_V above is measured DOWN the canvas, but `Sprite.center` is in sprite UV
- * space with its origin at the lower left — and CanvasTexture defaults to
- * flipY: true. So the two are complements, not the same number. Anchoring at
- * 0.78 puts the ball at the tip and throws the glow off to one side.
- */
 const AURA_BULB_SPRITE_V = 1 - 0.78
 
-/**
- * Scatters points in a tube around the path so stars stay in frame for the whole
- * flight instead of clustering near the origin.
- */
 function createPointField(
   curve: THREE.CatmullRomCurve3,
   count: number,
@@ -352,7 +283,6 @@ function createPointField(
   size: number,
   color: string,
   opacity: number,
-  /** Per-point palette. When given, each point picks one at random. */
   colors?: readonly string[],
 ): THREE.Points {
   const positions = new Float32Array(count * 3)
@@ -745,8 +675,8 @@ export function createSpaceScene(aspect: number): SpaceScene {
   // everything around them, so only the nearest few resolve a faint cross in
   // mid-ramp glyphs. Anything brighter reads as foreground objects.
   const sparkles = createPointField(curve, 70, 70, 460, sparkleSprite, 5, PALETTE.white, 0.3, [
-    PALETTE.soft,
-    PALETTE.soft,
+    PALETTE.deep,
+    PALETTE.slate,
     PALETTE.accent,
   ])
   scene.add(stars, dimStars, dust, sparkles)

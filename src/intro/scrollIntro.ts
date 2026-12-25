@@ -4,13 +4,6 @@ import { AsciiRenderer } from './asciiRenderer'
 import { createSpaceScene } from './spaceScene'
 import { createWarp } from './warp'
 
-/*
- * Scroll orchestration. This is the part borrowed structurally from the
- * reference site: a tall empty spacer drives progress, the render target is
- * pinned, and the hero is held fixed at opacity 0 until a crossfade at the very
- * end hands the page back to normal document flow.
- */
-
 interface Elements {
   stage: HTMLElement
   spacer: HTMLElement
@@ -51,7 +44,6 @@ function getElements(): Elements | null {
   }
 }
 
-/** Hands the page straight to the hero — used for reduced-motion and WebGL failure. */
 function skipIntro(el: Elements): void {
   el.stage.style.display = 'none'
   el.spacer.style.display = 'none'

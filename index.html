@@ -45,10 +45,10 @@
     </div>
 
     <div id="game-title">
-      <p class="gt-name-below">Rissy ships<br>cool designs</p>
-      <p class="gt-name">Rissy ships<br>cool designs</p>
+      <div class="gt-name-below"><img src="public/decor/new-logo.png"></div>
+      <!-- <p class="gt-name">I <b>ship</b> cool stuff</p> -->
 
-      <p class="gt-sub">SCROLL TO START</p>
+      <!-- <p class="gt-sub">SCROLL TO START</p> -->
 
       <div class="gt-ctrls">
           <a href="#work" id="intro-skip">
@@ -85,16 +85,7 @@
       </svg>
     </div>
 
-    <!-- Shown only while the reader is pulling away from the hero. -->
-    <!--
-      Everything in normal flow, wrapped so the overscroll spring has a single
-      thing to translate. It carries no styles of its own and, critically, no
-      transform at rest — a transform makes this an offsetParent for everything
-      inside it, and the intro reads heroPin.offsetTop to know where to land.
-    -->
     <div id="page">
-      <!-- The flight's scroll budget: viewports of nothing, sized from
-           CONFIG.scrollLengthVh. -->
       <section id="intro-scroll" aria-hidden="true"></section>
 
       <div id="hero-pin">
@@ -167,6 +158,28 @@
                 </span>
               </a>
             </li>
+            <!-- <li class="bento-card bento--hh">
+              <a>
+                <div class="bento-media" data-label="uwhiphop">
+                  <img src="/projects/uwhiphop.png" alt="uwhiphop graphic" />
+                </div>
+                <span class="bento-copy">
+                  <span class="bento-head"><span class="bento-proj">UW Hiphop</span></span>
+                  <span class="bento-tags"><span>graphic design</span></span>
+                </span>
+              </a>
+            </li>
+            <li class="bento-card bento--ko">
+              <a>
+              <div class="bento-media-long" data-label="korigins">
+                <img src="/projects/korigins.png" alt="korigins" />
+              </div>
+              <span class="bento-copy">
+                <span class="bento-head"><span class="bento-proj">Origins Dance Crew</span></span>
+                <span class="bento-tags"><span>graphic design</span></span>
+              </span>
+            </a>
+            </li> -->
             <li class="bento-card bento--ctrl">
               <a href="https://ctrlplusy.ca/" target="_blank" rel="noopener">
                 <div class="bento-media" data-label="CTRL+y">
@@ -183,15 +196,8 @@
         </div>
       </section>
 
-
-      <!-- Holds the hero's place in layout while it is pinned. -->
       <div id="hero-spacer" aria-hidden="true"></div>
 
-      <!--
-        Career log as a character-select screen: one compact grid of cards, each
-        a run of duty. Freelance sits in the grid but unnumbered — it ran
-        alongside the sequence, not within it.
-      -->
       <section id="past" class="past">
         <div class="past-inner">
           <ul class="log-cards">

@@ -36,12 +36,14 @@ export const SPACE = {
    * Light enough that a lit hemisphere spans several ramp bands — at #8F5A2E
    * the whole day side compressed into one band and the sphere went flat.
    */
-  umber: '#B0723C',
+  umber: '#5B3815',
   /** Deep ochre for the Saturn ring — yellow read too bright against the body. */
-  ochre: '#C0842C',
+  ochre: '#AD792C',
   /** Earth's continents. Bright enough that land and ocean land on clearly
       different ramp characters — a darker green merged into the sea. */
   leaf: '#4FBE72',
+  navy: '#7C4170',
+  darkBlue: '#5B1A49'
 } as const
 
 export const CONFIG = {
@@ -52,24 +54,24 @@ export const CONFIG = {
 
   ascii: {
     /** CSS pixels per character cell. Smaller = finer detail, more GPU work. */
-    cellSize: 10,
+    cellSize: 7,
     /** Scene is rendered at cellGrid * supersample, then box-averaged per cell. */
-    supersample: 3,
+    supersample: 2,
     /**
      * Sobel magnitude above which a cell draws a directional glyph instead of a
      * density one. High enough that only true silhouettes hatch — at 0.34 the
      * facet boundaries inside every planet tripped it too, and bodies rendered
      * as sparse slashes instead of filled surfaces.
      */
-    edgeThreshold: 0.5,
+    edgeThreshold: 2,
     /** Cells dimmer than this render as blank space. Without it there is no negative space. */
-    lumaFloor: 0.05,
+    lumaFloor: 0,
     /** Midtone lift applied before the density ramp. <1 brightens, giving lit surfaces more range. */
-    rampGamma: 0.45,
+    rampGamma: 1.2,
   },
 
   /** Per-frame lerp toward the scroll target. Low = heavy, cinematic inertia. */
-  scrollSmoothing: 0.055,
+  scrollSmoothing: 0.04,
 
   /**
    * The same lerp for the committed flight's final stretch — from `washFrom`
@@ -106,15 +108,15 @@ export const CONFIG = {
   rollCycles: 0.75,
 
   ball: {
-    radius: 2.8,
+    radius: 4,
     /**
      * The ball orbits the camera's flight axis rather than sitting on it. This
      * is what makes the trail legible: an off-axis streak recedes toward the
      * vanishing point, whereas a trail directly ahead of the camera foreshortens
      * to a smear behind the head.
      */
-    orbitRadius: 10,
-    orbitWobble: 3,
+    orbitRadius: 9,
+    orbitWobble: 2,
     /**
      * Radians of orbit over the whole flight. One turn, not two and a half —
      * the ball still crosses the frame so its aura stays legible, but it no
@@ -146,7 +148,7 @@ export const CONFIG = {
      */
     aura: {
       /** Round halo that always surrounds the ball. Multiple of ball radius. */
-      haloScale: 3.6,
+      haloScale: 2,
       /** Low enough that the halo shades the ramp around the ball instead of
           saturating a whole disc of cells to the solid top step. */
       haloOpacity: 0.28,
@@ -155,11 +157,11 @@ export const CONFIG = {
        * Teardrop tail. Fades in and extends with scroll speed, so the ball is a
        * plain round glow at rest and only draws out to a point while moving.
        */
-      tailWidth: 3.4,
-      tailOpacity: 0.62,
+      tailWidth: 3,
+      tailOpacity: 0.4,
       /** Tail length as a multiple of its circular length (2x width). */
-      tailRestLength: 0.85,
-      tailMaxLength: 1.5,
+      tailRestLength: 0.5,
+      tailMaxLength: 1,
       /** Progress-per-second at which the tail reaches full extension. */
       speedForFullStretch: 0.14,
       /** Per-frame smoothing on the speed estimate. Low = slow to react. */
@@ -173,7 +175,7 @@ export const CONFIG = {
   streaks: {
     count: 12,
     /** Times each streak fires over the full flight. Scroll is the main driver. */
-    progressCycles: 5,
+    progressCycles: 4,
     /**
      * Cycles per second, independent of scroll. Small but non-zero: without it a
      * streak freezes mid-flight when you stop scrolling and reads as a scratch

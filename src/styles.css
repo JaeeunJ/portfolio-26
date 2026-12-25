@@ -143,29 +143,27 @@ body.intro-done #game-title {
   position: absolute;
   text-align: center;
   left: 50%;
-  top: 30%;
+  top: 35%;
   transform: translate(-50%, -44%) scale(1);
   transform-origin: left bottom;
-  margin: 0;
+  /* margin: 0;
   font-family: var(--font-arcade-title);
   font-weight: 600;
-  font-size: min(max(4rem, 7vw), 32vw, 8.5rem);
+  font-size: min(max(4rem, 7vw), 32vw, 6rem);
   line-height: min(max(4rem, 7vw), 12vw, 5rem);
-  letter-spacing: -0.02em;
+  letter-spacing: 0em;
   white-space: nowrap;
   background: linear-gradient(
     180deg,
-    #ffc3e2 0%,
+    #ffc3e2 8%,
     #ffb2e8 12%,
-    #ff7fd8 30%,
-    #9f7fff 50%,
-    #766ff5 70%,
-    #2f9bde 100%
+    #ff7fd8 20%,
+    #9f7fff 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  text-transform: uppercase;
+  text-transform: uppercase; */
   filter: 
     drop-shadow(0 0 0.4em rgba(195, 127, 255, 0.35));
   transition:
@@ -174,9 +172,20 @@ body.intro-done #game-title {
     transform 0.4s cubic-bezier(0.5, 0, 0.2, 1);
 }
 
+.gt-name-below img {
+  display: block;
+  width: 90%;
+  margin-left: auto;
+  height: auto;
+}
+
 .gt-name-below {
   color: black;
   text-shadow: rgb(28, 6, 39) 0.05em 0 0, rgb(28, 6, 39) -0.05em 0 0, rgb(28, 6, 39) 0 0.05em 0, rgb(28, 6, 39) 0 -0.05em 0;
+}
+
+b {
+  /* font-family:; */
 }
 
 .gt-sub {
@@ -1507,12 +1516,6 @@ body:not(.intro-done) #topbar {
   }
 }
 
-/*
- * The weighting. Tempo is the flagship and holds the 2x2; Callie and Project
- * Vitality carry tall art so they take full-height columns; the rest split
- * the remainder. Areas rather than spans so the arrangement is one legible
- * picture here instead of arithmetic spread across six rules.
- */
 .bento {
   margin: 0;
   padding: 0;
@@ -1524,7 +1527,9 @@ body:not(.intro-done) #topbar {
   grid-template-areas:
     'tempo tempo callie pv'
     'tempo tempo callie pv'
-    'lg    lg    uw     ctrl';
+    'lg lg uw ctrl';
+    /* 'hh    lg    lg     uw'
+    'ko    ko    ctrl     uw'; */
 }
 
 .bento--tempo { grid-area: tempo; }
@@ -1533,6 +1538,8 @@ body:not(.intro-done) #topbar {
 .bento--lg { grid-area: lg; }
 .bento--uw { grid-area: uw; }
 .bento--ctrl { grid-area: ctrl; }
+/* .bento--ko { grid-area: ko; }
+.bento--hh { grid-area: hh; } */
 
 /*
  * Media tiles, after the reference: the image IS the card — rounded, unframed,
@@ -1592,7 +1599,8 @@ body:not(.intro-done) #topbar {
 .bento--lg a div { background-color: #3597DE;}
 .bento--uw a div { background-color: #37B7B7;}
 .bento--ctrl a div { background-color: #227036;}
-
+/* .bento--ko a div { background-color: var(--void)}
+.bento--hh a div { background-color: var(--void)} */
 .bento--ctrl a div img {
   margin-left: 4rem;
 }

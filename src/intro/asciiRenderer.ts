@@ -22,9 +22,9 @@ import { CONFIG, PALETTE } from './config'
  * of a classic ramp reads as noise, and a lit surface needs cells that are
  * mostly ink to register as a solid body.
  */
-const RAMP = ' .:=+*#%▓█'
+const RAMP = '░▒▓█'
 /** Directional glyphs for detected edges. Index 10..13. */
-const EDGE_GLYPHS = ['-', '/', '|', '\\']
+const EDGE_GLYPHS = ['█', '▓', '▒', '░']
 
 const ATLAS_COLS = 4
 const ATLAS_ROWS = 4
